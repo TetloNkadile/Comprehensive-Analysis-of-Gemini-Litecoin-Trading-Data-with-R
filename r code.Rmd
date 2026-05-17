@@ -1,0 +1,332 @@
+---
+title: "Comprehensive Analysis of Gemini Litecoin Trading Data"
+author: "Tetlo Nkadile (bida22-025)"
+output:
+  pagedown::html_paged:
+    toc: true                     # Enables Table of Contents for HTML
+    toc-title: "Table of Contents"
+    toc-depth: 1                  # Depth of Table of Contents
+    number-sections: true         # Number sections for organization in HTML
+  pdf_document:                   # Use pdf_document for PDF output
+    toc: true                     # Enables Table of Contents for PDF
+    toc_depth: 1                  # Depth of Table of Contents for PDF
+    number_sections: true         # Number sections for organization in PDF
+    latex_engine: xelatex         # Use xelatex for better font support in PDF
+  header-includes:
+    - \usepackage{titlesec}        # Controls title formatting for sections
+    - \titleformat{\section}{\LARGE\bfseries}{\thesection}{1em}{}  # Format section titles
+    - \newcommand{\references}{\clearpage \section*{References}}  # Command for References section
+    - \pretocmd{\section}{\clearpage}{}{}  # New page before each section
+    - \apptocmd{\section}{\clearpage}{}{}   # Ensure no blank pages after sections
+---
+
+```{r convert_html_to_pdf, echo=FALSE}
+# Load the pagedown package
+library(pagedown)
+library(tinytex)
+
+# Define the path to your HTML file and the desired PDF output path
+html_path <- "C:/Users/bida22-025/OneDrive - Botswana Accountancy College/BIDA/SECOND YEAR/R PROGRAMING/solo assignment/bisa22-025-assignment.html"
+pdf_path <- "C:/Users/bida22-025/OneDrive - Botswana Accountancy College/BIDA/SECOND YEAR/R PROGRAMING/solo assignment/bisa22-025-assignment.pdf"
+
+# Use chrome_print to convert HTML to PDF
+pagedown::chrome_print(input = html_path, output = pdf_path)
+```
+
+# **INTRODUCTION**
+
+Over the past couple of years cryptocurrency trading has become an integral part of financial markets with currencies such as Litecoin (LTC) standing out. This analysis focuses on the 2020 and 2021 Litecoin trading dataset which includes price movements, volume trends, and trade behaviour, with the overall objective being to provide actionable and data-driven insights to traders.
+
+This report is made up of exploratory data analysis, data cleaning and preprocessing, custom R programming techniques, interactive visualizations, time series analysis, and business applications. By the end of this report, readers will have an understanding of the trends and patterns involved in crypto trading and how to leverage these insights to maximize their returns and profits.
+
+# Data Exploration And Cleaning
+
+## Data Overview
+
+This dataset has 658,011 observations with 8 variables which include:
+
+-   **Unixtimestamp:** a unique identification of the trade
+-   **Date:** the date and timestamp of the trade
+-   **Open:** opening price of the trade
+-   **Close:** closing price of the trade
+-   **High**: the highest price of the trade during its duration
+-   **Low:** the lowest price of the trade during its duration
+-   **Volume:** The volume or amount of Litecoin traded during a particular trade
+
+## Data Cleaning
+
+To ensure accurate analysis, the dataset had to be cleaned or checked for cleanliness. To do so, the data had to be inspected for:
+
+1.  Missing Values - it was discovered that the dataset had no missing values.
+
+2.  Duplicate Values - the dataset has no duplicate values.
+
+## Outliers
+
+1.  **Identification**\
+    To identify outliers i used box plots, the points way beyond the body of the box signify extreme values, these values are ar significantly higher than the majority of values.
+
+    ![](outlier%20identifying.png){width="364"}
+
+2.  **Dealing With Outliers**\
+    I did not remove the outliers because the data is financial specifically cryptocurrency data outliers often signify market volatility and not incorrect entries the outliers could be due to shifts spikes or crashes in the market, therefore removing or altering them would be misrepresentation of market data as the spikes and drops could be part of the actual trading data; such spikes and drops are integral to actual trading data and represent real shifts in the cryptocurrency market (Nadarajah&Wu,2018). A resd. A research carried out by Mallet (2020) supports this ideology arguing that outliers in financial data can reveal important market dynamics and relationships.
+
+# Advanced R Programming
+
+## FUNCTIONS
+
+### Function to Calculate Moving Average
+
+The function below is made to calculate moving averages of specified columns. It works by using the piping operator to pass a data frame into the mutate function, which adds a new column for the moving average. It then dynamically names this new column by concatenating the specified column name with "Moving_avg" and the period n , using the !! operator for unquoting. The function then calculates the moving average using stats: :filter , which extracts the specified column, applies a set of weights , and computes a trailing average without wrapping around. This process results in a new column containing the moving average for the specified period.
+
+### Function to Calculate Return on Investment (ROI)
+
+This functions purpose is calculate return on investment based on the opening and closing values.It creates a column named ROI and then proceeds to calculate the ROI per trade using the formula (Close−Open)/Open×100, where CLOSE is the closing price and OPEN is the opening price of the trade, representing the percentage change in value. The function returns the modified data frame with the new `ROI` column, allowing traders to quickly assess their profit or loss for each trade in percentage terms.
+
+**Example Use:**
+
+![](example%20roi.png)
+
+### Function to Summarize Key Statistics for a Given Column
+
+This function calculates the six key statistics mean, median, mode, standard deviation, minimum, and maximum for a specified column in a data frame. It uses the piping operator to pass the data to the summarize function, which computes these statistics while handling missing values. The result is a data frame summarizing these statistics for the given column.
+
+**Example Use**
+
+The function was used to calculate the summary statistics for the close column:
+
+![](summary%20stats.png)
+
+### Function to Calculate Exponential Moving Average
+
+This function calculates the Exponential Moving Average (EMA) for a specified column in a data frame, smoothing the data to identify trends. It starts by determining a smoothing factor alpha based on the number of periods n. The first EMA value is initialized to the first value in the column, and subsequent EMA values are calculated using a loop, applying the formula, which gives more weight to recent data points. The calculated EMA values are then added to the data frame as a new column named dynamically and the updated data frame is returned.
+
+## DATA WRANGLING
+
+### FILTERING
+
+#### Filter rows where Close price is greater than Open price
+
+Filtering the dataset to show rows and or observations where the closing price was greater than the opening price indicating profit.
+
+![](filter%20profit.png)
+
+#### Filter rows where Close price is less than Open price (Loss Days)
+
+Filtering the dataset to show rows and or observations where the closing price was less than the opening price indicating loss.
+
+![](filter%20loss.png)
+
+### PIVOTING
+
+Pivoting is the process of changing the shape of the table or in this case a data frame.It helps in transforming data from a wide format where each variable is stacked in a single column with corresponding identfiers.
+
+**BEFORE**
+
+![](BEFORE%20PIVOT.png)
+
+**AFTER**
+
+![](AFTER%20PIVOT.png)
+
+## FUNCTIONAL PROGRAMMING
+
+### High-Order Functions
+
+### 1. Calculate_Metric:
+
+A function that accepts another function as an argument.This function summarizes the data by applying the provided metric function in this case percentage change, which calculates the percentage difference between the average closing and opening prices on specified columns. The function promotes modularity and re-usability, allowing different metric functions to be easily integrated without modifying the core logic.
+
+### 2. Chaining Functions
+
+The purpose of this function is to chain multiple data manipulation operations in a clear and concise manner.
+
+The function begins with the dataset gemini_data_1 and performs several transformations first of which is to add a new column named return which calculates the percentage return from the Open and Close prices using the formula (Close−Open)/Open×100. Next, it filters the dataset to retain only those rows where the return is greater than 0, meaning only positive returns are kept. Finally, it selects the columns Date, Open , Close and Return to create a final dataset with these relevant fields. The resulting dataset, stored in final_result, is then printed showing only the trades with positive returns and their respective dates and prices, thereby providing a focused view of profitable trades. This approach enhances readability and efficiency in data processing.
+
+# Visualizations
+
+Before visualization I carried out further preprocessing of the dataset. To start I converted the data column to the proper date format, which is essential for accurate time series analysis and plotting. I then grouped the data by data and calculated the average closing price for each day the goal being to create a simplified and aggregated dataset that highlights daily trends, making it easier to visualize fluctuations in Litecoin prices. The result of this was a dataset with no noise from individual price changes.
+
+To visualize I focused mainly on closing data which is the price of litecoin at the end of each trade because it helps determine market direction of litecoin this helped provide significant data insights such as average closing prices, price distributions and volatility allowing for effective tracking and analysis of litecoin's daily market behavior.
+
+## Line_Plot
+
+![](Line%20Plot.png){width="660"}
+
+This line plot shows that over the course of a year the average closing price of litecoin increased significantly with it being 50usd in January 2020 the beginning of our dataset time frame to just around 260usd in April 2021 around the end of our dataset time frame. It is however important to note that during this time frame Litecoin experienced its lowest closing price of 13usd during the month of March 2020 and an all time high of 340usd in April 2021. During this time the value of litecoin was fluctuating but in an upward motion.\
+
+## Bar Chart
+
+![](BAR%20CHART.png){width="664"}
+
+This graph shows that there was an increase in average closing price of Litecoin from January 2020 to April 2021.It also shows that March 2020 had the lowest closing price for Litecoin followed June 2020 and April 2021 had the highest closing price of Litecoin followed by February 2021.
+
+## Histogram
+
+![](Histogram.png){width="666"}
+
+This diagram shows that closing prices below 100 were the most occuring or the most occuring values which indicates that the price of Litecoin stayed below 100usd for a prolonged amount of time which suggests a prolonged period of market stagnation or almost consistent low market value this could intern indicate bearish market conditions during that time.\
+
+## Scatter Plot
+
+![](Rplot05%20NEWWW.png)
+
+As the opening prices increases the closing prices increase increase as well this shows that there is a strong positive correlation between opening and closing values. However it also shows the presence of outliers where the opening price is high but the closing price low.
+
+# Interactive Visualization And Dashboard
+
+### FEATURES
+
+1.  Hover: the hover function allows for the user to view detailed information about specific data points as they move the points,this prevents cluttering the graph with labels.
+
+2.  Range Slider: the range controller enables users to zoom in or out and adjust the visible portion of the country which is especially useful for time series or large datasets
+
+### LINE_PLOT
+
+![](interactiveness%20line%20plot.png)
+
+### HISTOGRAM
+
+![](interactive%20histogram.png)
+
+The hover and range slider functions will help the user focus on all aspects of data and the graph especially those with values so low they cant be measured and seen with the naked eye.
+
+### BAR_CHART
+
+![](BAR%20CHART%20INTERAACTIV.png)
+
+### SCATTER PLOT
+
+![](SCATTER%20PLOT%20NEW.png)
+
+### DASHBOARD
+
+#### Title Panel
+
+-   **Title**: LITECOIN ANALYSIS DASHBOARD
+-   **Description:** The title sits at the top of the page to clearly convey the purpose of the dashboard.
+
+![](LABEL.png)
+
+#### Sidebar Panel
+
+-   **Heading**: Data Overview
+
+-   **Description**: The paragraph explains that the user can explore interactive insights related to Litecoin’s daily closing prices, monthly trends, price distributions, price correlations, and daily summaries.
+
+![](SIDE%20BAR.png){width="616"}
+
+#### **Main Panel with Tabbed Layout**
+
+The main panel contains multiple tabs, each dedicated to a different interactive visualization or summary table, making it easy for users to focus on one type of analysis at a time.
+
+#### **Tab Descriptions**:
+
+-   **Tab A: Daily Trend**
+
+    -   **Content**: A line plot displaying Litecoin’s daily average closing prices over time.
+
+    -   **Features**: The hover functionality reveals specific price data for each day the range slider on the x-axis allows users to zoom in on specific date ranges.
+
+![](Dashboard%201.png){width="791"}
+
+-   **Tab B: Monthly Comparison**
+
+    -   **Content**: The bar chart compares monthly average closing prices.
+
+    -   **Features**: Hovering over each bar shows detailed date and price data the x-axis includes a range slider for selecting specific time periods.
+
+![](dashboard%202.png)
+
+-   **Tab C: Price Distribution**
+
+    -   **Content**: The histogram shows the distribution of Litecoin’s closing prices.
+
+    -   **Features**: Hovering reveals frequency data for different price ranges, with a range slider on the x-axis to focus on specific price ranges.
+
+![](dashboard%203.png)
+
+-   **Tab D: Price Correlation**
+
+    -   **Content**: The scatter plot displays the relationship between opening and closing prices.
+
+    -   **Features**: Hovering over points reveals details about opening and closing prices, making it easy to spot trends or outliers.
+
+![](dashboard%206.png)
+
+-   **Tab E: Daily Summary**
+
+    -   **Content**: The summary table displays the daily average opening prices, closing prices, and total volume.
+
+    -   **Design:** It is presented in a simple table format to provide a quick snapshot of each day’s key metrics without additional interaction..
+
+### WHY A DASHBOARD
+
+The dashboard provides an intuitive, user-friendly, and comprehensive platform to track and analyze key Litecoin trading metrics, offering multiple benefits for both novice and experienced users. It combines essential data visualizations, such as interactive line and bar charts, to display trends in closing prices, volume, and daily averages, which are pivotal for informed decision-making. By organizing the data into accessible, interactive visuals, users can quickly interpret complex information, identify patterns, and respond to market changes efficiently. Research by Few (2009) emphasizes that effective data visualization enhances user understanding and facilitates timely decision-making in financial contexts.
+
+# Time Series Analysis
+
+For time series analysis I utilized exponential moving average (EMA) which helps smooth down fluctuations in daily prices while maintaining responsiveness to recent price changes thus providing a clearer view of the underlying price trend. The EMA is particularly significant in time series analysis as it gives weight to more recent observations making it more sensitive to recent price movements compared to simple moving average. The exponential moving average can be effectively combined with ARIMA for accurate forecasting as noted by Czado et al.(2012).
+
+### TIME SERIES GRAPH
+
+This graph is meant to demonstrate litecoin trends over the span of 1 year or the data's time span:
+
+![](exponential%20moving%20averages.png)
+
+The graph shows that there was was fluctuation in the value of litecoin over time it is however important to note the fluctuation happened in an ascending motion with the closing price of litecoin being 50usd in January 2020 and it being above 250usd in April 2021. It is important to note that during this time period litecoin hit an all time low with it being 39usd during the month of March 2020 from 74usd in the same month which was the highest closing price of litecoin at the time it then increased in value to 44usd which remained somewhat the same from April to July 2020 it then increased again to 59usd in September 2020 it then fell again this time to a value of 57usd in the same month it then started an upward fluctuation trend from October 2020 till reaching its peak of over 250usd in April 2021, though it was in an upward movement the price of litecoin rose and fell. This shows that the price of litecoin will always be in movement it is never stagnant for too long, it can either rise making profit or fall creating loss.
+
+### FORECASTING
+
+To forecast future values of litecoin I utilized ARIMA which is a statistical method for forecasting particularly suited for financial data such as cryptocurrency as it can non-stationary data or moving data which is essential because data such as litecoins often depicts trends and seasonality.
+
+![](final%20final.png)
+
+The black line depicts past data and the blue line depicts forecasted data, the blue line shows or demonstrates that the value of litecoin was expected to fall from November 2020 it is however important to note that the decline was not smooth which was because during this period though the value was expected to fall it was also expected to fluctuate which. During the month of October 2020 the price of litecoin was forecasted to drop drastically to a value of 74usd after reaching its peak of 258usd in the same month it was the expected to continue to drop slightly until it increased in value to 82usd in the November 2020 before being expected to begin to decline with it projected to hit its lowest forecasted value of 63usd, it was the projected to begin a steady increase in value though with fluctuation, to reach its highest projected value of 173usd in July 2021 this peak value is however less than the previous peak value by 33% which demonstrates an expected decrease in the overall value of Litecoin within a year. Towards the end of prediction the value of litecoin was decreasing substantially with the forecast cutting of with the value of Litecoin being 84usd which is a decrease of 52%.
+
+### MODEL EVALUATION
+
+To evaluate the model I used:
+
+-   Mean Error(ME): this metric represents the average of the forecast errors, the mean error of the model was 65.82745 which indicates that the forecasted value was higher than the actual prices.
+
+-   Root Mean Squared Error(RMSE): the root mean squared error represents the standard deviation of the forecasted values, a value of 95.06068 indicates that the predictions deviated from the actual value by that amount.
+
+-   Mean Absolute Error(MAE): MAE measures the absolute errors between predicted and actual values, 75.95709 indicates that the models predictions are off by about 75.96usd.
+
+-   Mean Percentage Error(MPE): Mean percentage error shows the percentage error of forecasts. The MPE for this model was 30.05786% which means that the forecasts were 30.06% higher than the actual values.
+
+-   Mean Absolute Percentage Error(MAPE): the mean absolute percentage error quantifies the accuracy of the forecast as a percentage of the actual values, a value of 49.57368% suggests that the models predictions are 49.57 percent away from the actual values.
+
+All of these metrics illustrate that the model was not 100% accurate as predicted values deviated by quiet significant amount from the actual values as demonstrated by the root mean squared error and mean absolute percentage error.It is important to note that with more use and training the models accuracy will improve.
+
+# APPLICATIONS
+
+-   FUTURE TREND PREDICTIONS\
+    The ARIMA model used in this report though not accurate could provide insight for investors on the future trends and movements of the litecoin market. These insights will enable businesses to adjust their trading strategies such as when to enter and exit the market allowing them to optimize returns.
+
+-   RISK ASSESEMENT AND MITIGATION\
+    Through the analysis of historical trends and volatility the analysis aids in the identification of potential risk factors in litecoin trade such as exposure to losses which allows risk conscious investors and business to carry out procedures aimed at potential market down turns.
+
+-   PROCESS IMPROVEMENT\
+    By analyzing patterns in cryptocurrency volatilty businesses can identify areas to improve operational resilience particularly in times of extreme or high market activity. These areas could include optimizing trading platforms to reduce transaction lag and improve customer experience.
+
+-   REVENUE GROWTH\
+    Analyzing and predicting market trends offers actionable data driven insights which could guiding businesses on how to maximize on emerging trends and tailor market offerings to market needs needs for enhanced revenue growth.
+
+-   DEMAND FORECASTING\
+    Predictive analysis allows for organizations to plan for fluctuations in trading thereby optimizing their infrastructure to handle peak periods, forecasting or predictive analysis could also help businesses avoid over commitment of resources during low volume periods hence curbing costs.
+
+# CONCLUSION
+
+The analysis reveals significant insights into the underlying patterns and trends involved in litecoin trade. It identified distinct trends over the data sets observed period indicating phases of growth and decline. Seasonal fluctuations were identified suggesting consistent behavioral patterns during specific intervals that are essential for predicting values. The use of ARIMA modeling proved effectiveness of time series forecasting techniques in capturing the data's dynamics providing valuable projects for informed decision-making though not fully accurate .Overall , the insights gained do not just enhance the understanding of litecoin trading but also provide guidance for strategic planning and resource allocation fir stakeholders optimizing operations and improving accuracy of forecasts.
+
+# REFERENCES
+
+1.  Czado, C., Gneiting, T., & Kalbfleisch, J. D. (2012). The importance of being model-based: A case study in time series forecasting. *International Journal of Forecasting, 28*(3), 628-640. <https://doi.org/10.1016/j.ijforecast.2011.09.006>
+
+2.  Few, S. (2009). *Now You See It: Simple Visualization Techniques for Quantitative Analysis.* Analytics Press.
+
+3.  Mallett, A. (2020). The Importance of Outliers in Financial Time Series Analysis. *Journal of Finance and Data Science, 6*(2), 151-158.
+
+4.  Nadarajah, S., & Wu, L. (2018). An empirical analysis of the volatility of cryptocurrency prices. *Journal of International Financial Markets, Institutions and Money, 55,* 77-90.
